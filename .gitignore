@@ -1,0 +1,22 @@
+# never commit: ShapeNetSem meshes and anything made from them (non-commercial licence)
+02_isaac_sim/shapes/
+*.obj
+*.mtl
+*.usd
+*.usda
+*.usdc
+# run outputs and data
+02_isaac_sim/out/
+02_isaac_sim/scene/
+02_isaac_sim/run_*/
+*.npz
+*.mp4
+*.log
+# photos and lab notes (a person is visible; internal addresses)
+photos/
+robot_pc_report.txt
+# python and environments
+__pycache__/
+*.pyc
+.conda/
+env/

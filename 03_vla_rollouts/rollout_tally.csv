@@ -1,0 +1,42 @@
+file,object,prompt,success_flag,success_after_frame_check,gripper_close_count,duration_s,note
+20261207_183233_ep0,block,put the block in blue bowl,True,False,0,50.2,flag is wrong: joints never moved
+20261207_183345_ep1,block,put block in blue bowl,False,False,0,51.7,arm barely or never moved
+20261207_183756_ep0,block,put block in blue bowl,False,False,0,47.4,arm barely or never moved
+20261207_184012_ep0,block,put block in blue bowl,False,False,3,58.0,gripper closed 3 time(s)
+20261207_184211_ep1,carrot,pick up carrot,False,False,7,65.5,gripper closed 7 time(s)
+20261207_184925_ep0,carrot,pickup carrot n put in bowl,False,False,4,58.2,gripper closed 4 time(s)
+20261207_191108_ep0,carrot,pickup carrot and drop in bowl,False,False,1,54.4,gripper closed 1 time(s)
+20261207_191223_ep1,carrot,pickup carrot,False,False,3,56.8,gripper closed 3 time(s)
+20261207_191429_ep2,carrot,pick up orange colored carrot in middle of platform,False,False,5,60.3,gripper closed 5 time(s)
+20261207_191639_ep3,carrot,pick up carrot,False,False,8,62.9,gripper closed 8 time(s)
+20261207_191809_ep4,bowl,pickup bowl,False,False,3,56.1,gripper closed 3 time(s)
+20261207_191957_ep0,carrot,pick up carrot,False,False,5,58.3,gripper closed 5 time(s)
+20261207_192125_ep1,carrot,pick up carrot from table,False,False,4,56.9,gripper closed 4 time(s)
+20261207_192249_ep2,carrot,pickup carrot',False,False,4,60.1,gripper closed 4 time(s)
+20261207_192428_ep3,carrot,pick up carrot,False,False,7,63.2,gripper closed 7 time(s)
+20261207_192706_ep0,carrot,pickup carrot,False,False,3,58.6,gripper closed 3 time(s)
+20261207_192824_ep1,carrot,pipickup carrot,False,False,2,54.6,gripper closed 2 time(s)
+20261207_193009_ep2,carrot,pick up carrot,False,False,7,62.9,gripper closed 7 time(s)
+20261207_193138_ep3,carrot,pick up carrot,False,False,7,61.9,gripper closed 7 time(s)
+20261207_193307_ep4,carrot,pick up the carrot,False,False,5,57.6,gripper closed 5 time(s)
+20261207_193509_ep0,carrot,pick up the carrot,False,False,3,56.2,gripper closed 3 time(s)
+20261209_120948_ep0,banana,pick up the banana and place it in the bowl,True,True,1,54.8,gripper closed 1 time(s)
+20261209_121129_ep1,banana,pick up the banana and place it in the bowl,True,True,1,53.1,gripper closed 1 time(s)
+20261209_121306_ep2,banana,pick up the banana and place it in the bowl,False,False,5,60.0,gripper closed 5 time(s)
+20261209_121448_ep3,banana,pick up the banana and place it in the bowl,False,False,3,57.7,gripper closed 3 time(s)
+20261209_121609_ep4,banana,pick up the banana and place it in the bowl,False,False,1,53.6,gripper closed 1 time(s)
+20261209_121901_ep0,banana,pick up the banana and place it in the plate,True,True,1,54.7,gripper closed 1 time(s)
+20261209_122028_ep1,banana,pick up the banana and place it in the plate,True,True,1,54.3,gripper closed 1 time(s)
+20261209_122215_ep2,banana,pick up the banana and place it in the plate,False,False,0,52.7,gripper never closed
+20261209_122401_ep3,banana,pick up the banana and place it in the plate,True,True,1,55.9,gripper closed 1 time(s)
+20261209_122535_ep4,banana,pick up the banana and place it in the plate,True,True,1,55.6,gripper closed 1 time(s)
+20261209_122728_ep0,hammer,pick up the hammer and place it in the plate,True,True,1,54.8,gripper closed 1 time(s)
+20261209_122849_ep1,hammer,pick up the hammer and place it in the plate,False,False,0,53.5,gripper never closed
+20261209_123015_ep2,hammer,pick up the hammer and place it in the plate,False,False,0,53.9,gripper never closed
+20261209_123146_ep3,hammer,pick up the hammer and place it in the plate,False,False,0,52.2,gripper never closed
+20261209_123259_ep4,hammer,pick up the hammer and place it in the plate,False,False,0,52.9,gripper never closed
+20261209_123448_ep0,hammer,pick up the hammer and place it in the bowl,False,False,1,54.7,gripper closed 1 time(s)
+20261209_123626_ep1,hammer,pick up the hammer and place it in the bowl,False,False,2,56.0,gripper closed 2 time(s)
+20261209_123759_ep2,hammer,pick up the hammer and place it in the bowl,False,False,0,53.2,gripper never closed
+20261209_123911_ep3,hammer,pick up the hammer and place it in the bowl,False,False,0,53.3,gripper never closed
+20261209_124029_ep4,hammer,pick up the hammer and place it in the bowl,False,False,2,55.5,gripper closed 2 time(s)

@@ -1,0 +1,14 @@
+# Host environment: 01_algorithm, the offline parts of 02_isaac_sim, and 03_vla_rollouts.
+# NOT covered: Isaac Sim (NVIDIA container, see 02_isaac_sim/README.md) and ROS 2 Jazzy (system install, ros_check.py).
+name: fr3-grasping
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.14.7
+  - numpy=2.5.4
+  - pillow=12.3.0
+  - ffmpeg=9.1
+  - pip
+  - pip:
+      - opencv-python-headless==4.14.0.94
