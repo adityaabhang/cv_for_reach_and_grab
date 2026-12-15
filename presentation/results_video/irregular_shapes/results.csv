@@ -1,0 +1,46 @@
+folder,shape,method,run,seed,grasp,lift,hold,place,result,reason,width_seen_mm,width_true_mm,gap_after_hold_mm,from_weight_centre_mm,true_x,true_y,true_yaw,core_sha256
+donut_box_run_11,donut,box,11,7001,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),111.9,,,,0.47714,0.03821,111.683,8b2d6991014f3f30
+donut_box_run_12,donut,box,12,7002,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),112.5,,,,0.45182,0.03529,25.429,8b2d6991014f3f30
+donut_box_run_13,donut,box,13,7003,False,False,False,False,fail,object too wide for the gripper at the grasp point (116 mm),115.6,,,,0.45133,-0.05498,114.099,8b2d6991014f3f30
+donut_box_run_14,donut,box,14,7004,False,False,False,False,fail,object too wide for the gripper at the grasp point (113 mm),113.1,,,,0.47043,-0.02588,167.459,8b2d6991014f3f30
+donut_box_run_15,donut,box,15,7005,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),111.9,,,,0.41837,0.06228,86.576,8b2d6991014f3f30
+donut_centerline_run_11,donut,centerline,11,7001,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),111.9,,,,0.47714,0.03821,111.683,8b2d6991014f3f30
+donut_centerline_run_12,donut,centerline,12,7002,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),112.5,,,,0.45182,0.03529,25.429,8b2d6991014f3f30
+donut_centerline_run_13,donut,centerline,13,7003,False,False,False,False,fail,object too wide for the gripper at the grasp point (116 mm),115.6,,,,0.45133,-0.05498,114.099,8b2d6991014f3f30
+donut_centerline_run_14,donut,centerline,14,7004,False,False,False,False,fail,object too wide for the gripper at the grasp point (113 mm),113.1,,,,0.47043,-0.02588,167.459,8b2d6991014f3f30
+donut_centerline_run_15,donut,centerline,15,7005,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),111.9,,,,0.41837,0.06228,86.576,8b2d6991014f3f30
+donut_centroid_run_11,donut,centroid,11,7001,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),111.9,,,,0.47714,0.03821,111.683,8b2d6991014f3f30
+donut_centroid_run_12,donut,centroid,12,7002,False,False,False,False,fail,object too wide for the gripper at the grasp point (114 mm),114.4,,,,0.45182,0.03529,25.429,8b2d6991014f3f30
+donut_centroid_run_13,donut,centroid,13,7003,False,False,False,False,fail,object too wide for the gripper at the grasp point (116 mm),116.2,,,,0.45133,-0.05498,114.099,8b2d6991014f3f30
+donut_centroid_run_14,donut,centroid,14,7004,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),112.5,,,,0.47043,-0.02588,167.459,8b2d6991014f3f30
+donut_centroid_run_15,donut,centroid,15,7005,False,False,False,False,fail,object too wide for the gripper at the grasp point (112 mm),111.9,,,,0.41837,0.06228,86.576,8b2d6991014f3f30
+hammer_box_run_11,hammer,box,11,7001,True,False,False,False,fail,failed at lift,28.8,27.5,0.0,28.7,0.47718,0.03827,111.683,8b2d6991014f3f30
+hammer_box_run_12,hammer,box,12,7002,True,False,False,False,fail,failed at lift,28.1,26.8,0.0,28.4,0.45188,0.03526,25.429,8b2d6991014f3f30
+hammer_box_run_13,hammer,box,13,7003,True,False,False,False,fail,failed at lift,28.1,27.0,0.0,28.6,0.45136,-0.05493,114.099,8b2d6991014f3f30
+hammer_box_run_14,hammer,box,14,7004,True,True,True,False,fail,failed at place,27.5,27.0,29.3,28.8,0.4704,-0.02583,167.459,8b2d6991014f3f30
+hammer_box_run_15,hammer,box,15,7005,True,False,False,False,fail,failed at lift,31.2,28.0,0.0,28.7,0.41842,0.06231,86.576,8b2d6991014f3f30
+hammer_centerline_run_12,hammer,centerline,12,7002,True,True,True,True,pass,,27.5,25.2,26.8,1.1,0.45188,0.03526,25.429,8b2d6991014f3f30
+hammer_centerline_run_13,hammer,centerline,13,7003,True,True,True,True,pass,,27.5,25.8,26.6,0.7,0.45136,-0.05493,114.099,8b2d6991014f3f30
+hammer_centerline_run_14,hammer,centerline,14,7004,True,True,True,True,pass,,26.9,25.2,25.9,1.7,0.4704,-0.02583,167.459,8b2d6991014f3f30
+hammer_centerline_run_15,hammer,centerline,15,7005,True,True,True,True,pass,,27.5,26.8,27.2,3.7,0.41842,0.06231,86.576,8b2d6991014f3f30
+hammer_centerline_run_21,hammer,centerline,21,7001,True,True,True,True,pass,,25.6,26.0,26.6,2.3,0.47718,0.03827,111.683,8b2d6991014f3f30
+hammer_centroid_run_11,hammer,centroid,11,7001,True,True,True,True,pass,,25.6,26.2,28.0,11.3,0.47718,0.03827,111.683,8b2d6991014f3f30
+hammer_centroid_run_12,hammer,centroid,12,7002,True,True,True,True,pass,,28.1,25.8,27.9,11.4,0.45188,0.03526,25.429,8b2d6991014f3f30
+hammer_centroid_run_13,hammer,centroid,13,7003,True,True,True,True,pass,,28.1,27.0,28.1,11.2,0.45136,-0.05493,114.099,8b2d6991014f3f30
+hammer_centroid_run_14,hammer,centroid,14,7004,True,True,True,True,pass,,27.5,25.8,28.1,11.7,0.4704,-0.02583,167.459,8b2d6991014f3f30
+hammer_centroid_run_15,hammer,centroid,15,7005,True,True,True,True,pass,,27.5,26.8,27.9,11.8,0.41842,0.06231,86.576,8b2d6991014f3f30
+mug_box_run_11,mug,box,11,7001,False,False,False,False,fail,object too wide for the gripper at the grasp point (101 mm),101.2,99.0,,,0.47714,0.03821,111.683,8b2d6991014f3f30
+mug_box_run_12,mug,box,12,7002,False,False,False,False,fail,object too wide for the gripper at the grasp point (101 mm),101.2,99.5,,,0.45182,0.03529,25.429,8b2d6991014f3f30
+mug_box_run_13,mug,box,13,7003,False,False,False,False,fail,View 0 found 2 clusters,,,,,0.45133,-0.05498,114.099,
+mug_box_run_14,mug,box,14,7004,False,False,False,False,fail,object too wide for the gripper at the grasp point (100 mm),100.0,99.5,,,0.47043,-0.02588,167.459,8b2d6991014f3f30
+mug_box_run_15,mug,box,15,7005,False,False,False,False,fail,object too wide for the gripper at the grasp point (99 mm),99.4,99.0,,,0.41837,0.06228,86.576,8b2d6991014f3f30
+mug_centerline_run_11,mug,centerline,11,7001,False,False,False,False,fail,object too wide for the gripper at the grasp point (101 mm),101.2,98.8,,,0.47714,0.03821,111.683,8b2d6991014f3f30
+mug_centerline_run_12,mug,centerline,12,7002,False,False,False,False,fail,object too wide for the gripper at the grasp point (101 mm),101.2,99.5,,,0.45182,0.03529,25.429,8b2d6991014f3f30
+mug_centerline_run_13,mug,centerline,13,7003,False,False,False,False,fail,View 0 found 2 clusters,,,,,0.45133,-0.05498,114.099,
+mug_centerline_run_14,mug,centerline,14,7004,False,False,False,False,fail,object too wide for the gripper at the grasp point (99 mm),99.4,100.2,,,0.47043,-0.02588,167.459,8b2d6991014f3f30
+mug_centerline_run_15,mug,centerline,15,7005,False,False,False,False,fail,object too wide for the gripper at the grasp point (99 mm),99.4,99.0,,,0.41837,0.06228,86.576,8b2d6991014f3f30
+mug_centroid_run_11,mug,centroid,11,7001,False,False,False,False,fail,object too wide for the gripper at the grasp point (106 mm),106.2,102.0,,,0.47714,0.03821,111.683,8b2d6991014f3f30
+mug_centroid_run_12,mug,centroid,12,7002,False,False,False,False,fail,object too wide for the gripper at the grasp point (104 mm),103.8,101.8,,,0.45182,0.03529,25.429,8b2d6991014f3f30
+mug_centroid_run_13,mug,centroid,13,7003,False,False,False,False,fail,View 0 found 2 clusters,,,,,0.45133,-0.05498,114.099,
+mug_centroid_run_14,mug,centroid,14,7004,False,False,False,False,fail,object too wide for the gripper at the grasp point (104 mm),104.4,103.3,,,0.47043,-0.02588,167.459,8b2d6991014f3f30
+mug_centroid_run_15,mug,centroid,15,7005,False,False,False,False,fail,object too wide for the gripper at the grasp point (102 mm),101.9,102.0,,,0.41837,0.06228,86.576,8b2d6991014f3f30
