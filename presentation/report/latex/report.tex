@@ -1,0 +1,367 @@
+% ECET 549 project report. Build: tectonic report.tex   (or upload this folder to Overleaf)
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb,graphicx,booktabs,cite,listings,url,textcomp}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+
+\newcommand{\papertitle}{Where Should the Gripper Grasp? PCA and Centerline Grasp Selection from Camera Images, Tested on Photos and in Simulation}
+
+\begin{document}
+
+% ---------------- cover page (required by the course format)
+\begin{titlepage}
+\centering
+\vspace*{1.0in}
+{\Large\bfseries ECET 549\par}\vspace{6pt}
+{\large Fall 2026\par}\vspace{4pt}
+{\large Advanced Computer Vision for Sensing and Automation\par}\vspace{0.9in}
+{\LARGE \papertitle\par}\vspace{0.6in}
+{\large Class Project Report\par}\vspace{0.8in}
+{\large Aditya Abhang\par}\vspace{4pt}
+{\large Kevin Biju Mathew\par}\vspace{14pt}
+Purdue University\par\vspace{4pt}
+December 2026\par
+\end{titlepage}
+
+\title{\papertitle}
+\author{\IEEEauthorblockN{Aditya Abhang}
+\IEEEauthorblockA{Purdue University\\ aabhang@purdue.edu}
+\and
+\IEEEauthorblockN{Kevin Biju Mathew}
+\IEEEauthorblockA{Purdue University\\ kb@purdue.edu}}
+\maketitle
+
+\begin{abstract}
+A two-finger gripper needs a grasp point, a closing angle and a width that fits. We compute all three from a binary
+object mask with principal component analysis (PCA) and compare three point-selection rules: the mask centroid, the
+midpoint of the PCA-oriented box, and the middle of a curved centerline. One shared program is used on 60 phone photos
+of plastic fruit and in an NVIDIA Isaac Sim model of a Franka Research~3 arm with a simulated depth camera. All 60
+photos gave an object outline, but only 16 had an elongation ratio large enough to trust the angle. On 48 Jacquard
+synthetic scenes, 25 of 32 proposed grasps matched a labelled grasp. In 35 simulated pick-and-place runs per method
+over seven objects, success was 26 (centroid), 29 (box) and 31 (centerline); the difference is not statistically
+significant. A donut and a mug failed with every method because they are wider than the gripper. A learned policy
+($\pi_{0.5}$) run separately on the real arm succeeded in 7 of 41 trials under mixed conditions. Our own method has not
+yet moved the real arm.
+\end{abstract}
+\begin{IEEEkeywords}
+robotic grasping, principal component analysis, skeletonization, point cloud, Isaac Sim, Franka Research 3
+\end{IEEEkeywords}
+
+\section{Problem (Introduction)}
+Picking up an object is the first step of most manipulation tasks in assembly, sorting and household assistance.
+Before the arm moves, software must turn camera data into a grasp: where to put the two fingers, how to rotate them
+and how far apart they must open. A small error in any of the three leads to a miss or a slip. The need is shown by
+the large research effort on grasp detection \cite{jiang,lenz,jacquard,morrison,dexnet,grconv} and by recent policies
+that map images directly to robot motion \cite{pi05,droid}.
+
+Previous work sets the benchmark. Jiang \emph{et al.}~\cite{jiang} described a grasp as an oriented rectangle in the
+image. Lenz \emph{et al.}~\cite{lenz} learned such rectangles with deep networks. Depierre
+\emph{et al.}~\cite{jacquard} released Jacquard, a large synthetic grasp dataset. Morrison
+\emph{et al.}~\cite{morrison} generated grasps in real time and reported 83\% grasp success on adversarial objects.
+Mahler \emph{et al.}~\cite{dexnet} trained a grasp quality network on synthetic point clouds (Dex-Net~2.0). Kumra
+\emph{et al.}~\cite{grconv} reported 97.7\% accuracy on the Cornell dataset and 94.6\% on Jacquard. The DROID
+dataset~\cite{droid} and the $\pi_{0.5}$ model~\cite{pi05} represent the end-to-end alternative.
+
+These learned methods need training data, and it is hard to say why one of their grasps failed. We study the opposite
+end: a geometric method with a few stated constants, so that every failure can be traced to a number. Its weak point
+is a curved object. The average of a banana's pixels sits towards the inner edge, and its single straight axis does
+not follow the fruit. We therefore add a centerline rule and measure whether it helps.
+
+\subsection{Objectives and Tasks}
+\begin{itemize}
+\item[\textbf{O1}] Outline objects in real overhead photos and compute a grasp point, jaw angle and width.
+\item[\textbf{O2}] Check the PCA grasp against labelled grasps (Jacquard synthetic data).
+\item[\textbf{O3}] Execute vision-based grasps on a simulated FR3; for the single-block pilot, pass at least 18 of 20
+randomized runs, with the grasp point within 10\% of the object length.
+\item[\textbf{O4}] Compare the centroid, box and centerline rules on the same object poses.
+\item[\textbf{O5}] Record how a learned policy performs on the real FR3, as context.
+\end{itemize}
+
+\section{Methods and Procedure}
+\subsection{Platform, Language and Data}
+All code is Python~3 with NumPy and Pillow. The simulator is NVIDIA Isaac Sim 6.0.0-rc with PhysX physics, the
+supplied FR3 model and the Lula inverse kinematics solver. We train no model. Table~\ref{tab:data} lists the data, and
+Fig.~\ref{fig:flow} shows the pipeline. The two front ends differ, but both end in a binary mask that goes to one
+function, \texttt{curved\_axis.select} (Appendix~\ref{app:core}).
+
+\begin{table}[!t]
+\caption{Data Used}\label{tab:data}\centering
+\begin{tabular}{lll}\toprule
+Data & Amount & Source\\ \midrule
+Overhead photos & 60 & Own, Pixel 10 Pro\\
+Synthetic scenes & 48 & Jacquard samples \cite{jacquard}\\
+3-D object models & 9 shapes & ShapeNetSem \cite{shapenetsem}\\
+Block (primitive) & 1 & Made in simulation\\
+Real-arm logs & 41 runs & $\pi_{0.5}$ policy \cite{pi05}, lab FR3\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=0.85\columnwidth]{fig/flow.png}
+\caption{Processing pipeline. Shaded steps are the shared grasp core.}\label{fig:flow}
+\end{figure}
+
+\subsection{Photo Front End}
+Each $3072\times4080$ JPEG is rotated by its EXIF tag and reduced by 8 to $384\times510$. A pixel $(u,v)$ belongs to
+the object if
+\begin{equation}
+S(u,v)>170,\quad V(u,v)>100,\quad u\ge 0.3\,W,
+\end{equation}
+where $S$ and $V$ are 8-bit saturation and value and $W$ is the image width. The last condition removes fixed orange
+robot hardware. The largest 4-connected region is kept and rejected if it covers less than 0.2\% of the frame. The
+thresholds were chosen by inspection and hold only for saturated objects on a dull surface.
+
+\subsection{Depth Front End (Simulation)}
+The simulated camera follows the Intel D435i layout: $1280\times720$ depth, $87^\circ$ horizontal field of view,
+$f_x=f_y=674.4$~px, depth below 0.28~m discarded, no noise. A pixel with depth $z$ is back-projected and moved into the
+robot base frame:
+\begin{equation}
+\mathbf{p}=\mathbf{R}\left[\frac{(u-c_x)z}{f_x},\ \frac{(v-c_y)z}{f_y},\ z\right]^{\!\top}+\mathbf{t}.
+\end{equation}
+The arm looks from the top and from two $45^\circ$ views. The table is removed with RANSAC~\cite{ransac} (200
+iterations, 4~mm tolerance), points are thinned to a 2~mm voxel grid and clustered with DBSCAN~\cite{dbscan}. Exactly
+one cluster is required. The merged cluster is drawn from above on a 2.5~mm raster, which gives the mask.
+
+\subsection{Grasp Selection}
+For the $N$ mask pixels $\mathbf{p}_i$, the centroid and covariance are
+\begin{align}
+\mathbf{c}&=\frac{1}{N}\sum_{i=1}^{N}\mathbf{p}_i,\\
+\mathbf{C}&=\frac{1}{N-1}\sum_{i=1}^{N}(\mathbf{p}_i-\mathbf{c})(\mathbf{p}_i-\mathbf{c})^{\top}.
+\end{align}
+The eigenvector of the larger eigenvalue $\lambda_1$ is the long axis. The angle is trusted only if the elongation
+ratio satisfies
+\begin{equation}
+r=\sqrt{\lambda_1/\lambda_2}\ge 1.5,
+\end{equation}
+because as $\lambda_1$ approaches $\lambda_2$ every direction becomes nearly an eigenvector. The jaws close at
+$90^\circ$ to the axis. The width is the length of the chord of the mask along the jaw direction through the grasp
+point, and the grasp is rejected if it exceeds 60~mm (80~mm Franka Hand opening less 20~mm clearance). The three rules
+are:
+\begin{itemize}
+\item \textbf{Centroid:} point $\mathbf{c}$, straight PCA axis.
+\item \textbf{Box:} centre of the PCA-aligned box, with extents at the 1st and 99th percentiles.
+\item \textbf{Centerline:} if $r\ge1.5$, fill holes, thin the mask to a skeleton~\cite{zhang}, take its longest path
+and smooth it over 7 points. Starting at mid-length, take the first point where the chord fits and which is not in the
+last 15\% at either end. Jaws close across the local tangent. If $r<1.5$, use the box rule.
+\end{itemize}
+
+\subsection{Simulated Execution and Pass Rules}
+The grasp height is half the object height, with a lower limit that keeps the fingertips off the table. Lula solves
+the joint angles, and joint paths use the time law $3\tau^2-2\tau^3$ with a 0.5~rad/s peak. A run has four stages:
+grasp (finger opening after closing $>3$~mm), lift (lowest point $>30$~mm above the table), hold (2~s with at most
+10~mm slip) and place (within 50~mm of the target and at rest). All four must pass. These rules use the simulator's
+true state for scoring only. Object masses (0.05--0.20~kg) and friction (0.8 static, 0.6 dynamic) are assumed values.
+
+\subsection{Procedure to Reproduce}
+\begin{enumerate}
+\item Place one saturated object on a dull surface and photograph it from overhead.
+\item Run \texttt{photo\_pca.py} on the folder to obtain mask, axis, point and width.
+\item Run \texttt{build\_scene.py} in Isaac Sim to create the table, FR3 and camera.
+\item Run \texttt{run\_shapes.py} for each shape, method and seed; use the same seed for all methods.
+\item Count a run as a success only if all four stages pass.
+\end{enumerate}
+For the real arm we analysed recorded files only (600 steps each at about 10~Hz: joint angles, commanded joint
+velocities, gripper value, two $224\times224$ images, prompt and success flag). Nothing on the robot computer was
+changed. Success was checked from video frames.
+
+\section{Results and Discussion}
+\subsection{Photos (O1)}
+An outline was found in 60 of 60 photos. Fig.~\ref{fig:steps} shows one before and after. There is no hand-marked
+ground truth, so angle and position accuracy were not measured. The elongation test passed for all 13 bananas, 2
+lemons and 1 pear, and for none of the 16 apples (Table~\ref{tab:ratio}). For round fruit the angle is arbitrary,
+which is acceptable because the jaws fit from any side.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{fig/steps.png}
+\caption{Photo pipeline on a plastic banana: before and after.}\label{fig:steps}
+\end{figure}
+
+\begin{table}[!t]
+\caption{PCA Elongation Ratio by Fruit}\label{tab:ratio}\centering
+\begin{tabular}{lccc}\toprule
+Fruit & Photos & Median $r$ & $r<1.5$\\ \midrule
+Banana & 13 & 2.73 & 0\\ Apple & 16 & 1.17 & 16\\ Lemon & 13 & 1.37 & 11\\ Pear & 18 & 1.35 & 17\\ \bottomrule
+\end{tabular}
+\end{table}
+
+On the bananas the three rules differ clearly (Fig.~\ref{fig:methods}). The centroid lies a median 8.8~mm from the
+middle of the fruit's width and the box centre 11.4~mm, against 0.4~mm for the centerline. The box centre fell outside
+the raw mask in 5 of 13 photos. The small centerline value is expected by construction, since the method places the
+point on the middle line; it is not proof of better grasping. Millimetre values come from a scale estimated from one
+5~mm rivet and are approximate.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{fig/methods.png}
+\caption{The three point-selection rules on the same mask.}\label{fig:methods}
+\end{figure}
+
+\subsection{Jacquard Scenes (O2)}
+A grasp counts as correct if its angle is within $30^\circ$ of a label and the rectangle overlap (IoU) exceeds 0.25.
+Of 48 scenes, 14 were rejected by the ratio test and 2 failed because two clusters were found. Of the 32 proposals, 25
+matched at least one label and 16 matched the label nearest the centroid. Counted over all 48 scenes, 25 correct is
+52\%. Fig.~\ref{fig:jac} shows a pass and a fail. The predicted rectangle copies the label's size, which makes the
+overlap test easier. These figures cannot be ranked against the 94.6\% of \cite{grconv}: the test set, the number of
+scenes and the rejection rule differ.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=0.9\columnwidth]{fig/jac.png}
+\caption{Jacquard examples: PCA axis (red), proposed jaws (blue), label (orange). The lattice centroid falls in a
+gap.}\label{fig:jac}
+\end{figure}
+
+\subsection{Simulated Grasping (O3, O4)}
+In the block pilot, batch v10 and the final batch v12 passed 20 of 20, above the 18 of 20 target. Earlier batches
+failed: v9 passed 11 of 20 and v11 passed 14 of 20. In v11 all six failures were a $45^\circ$ camera view the arm could
+not reach; fixing the view and using new seeds gave v12. Collision and clearance requirements were not checked. The 10\% grasp-point clause of O3 was not measured in these runs, so O3 is only partly met.
+Table~\ref{tab:sim} and Fig.~\ref{fig:sim} give the three-rule comparison.
+
+\begin{table}[!t]
+\caption{Simulated Pick-and-Place, All Four Stages (Successes / Runs)}\label{tab:sim}\centering
+\begin{tabular}{lccc}\toprule
+Object & Centroid & Box & Centerline\\ \midrule
+Banana a & 3/5 & 4/5 & 5/5\\ Banana b & 0/5 & 0/5 & 1/5\\ Banana c & 4/5 & 5/5 & 5/5\\ Carrot & 5/5 & 5/5 & 5/5\\
+Bottle & 4/5 & 5/5 & 5/5\\ Ball & 5/5 & 5/5 & 5/5\\ Block & 5/5 & 5/5 & 5/5\\ \midrule
+Total (7 objects) & 26/35 & 29/35 & 31/35\\ \midrule
+Hammer & 5/5 & 0/5 & 5/5\\ Donut & 0/5 & 0/5 & 0/5\\ Mug & 0/5 & 0/5 & 0/5\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{fig/sim.png}
+\caption{Successful runs per object and method, same five poses for each method.}\label{fig:sim}
+\end{figure}
+
+The 95\% Wilson intervals for 26/35, 29/35 and 31/35 are 58--86\%, 67--92\% and 74--95\%. On paired poses the
+centerline won 5 and lost 0 against the centroid (exact McNemar $p=0.06$) and won 2 and lost 0 against the box
+($p=0.5$). The expectation that the centerline helps curved objects is supported for the bananas (11/15 against 7/15
+and 9/15) but is not proven. In addition, 9 of 70 repeated pose combinations changed outcome between batches, so small
+differences should not be read as a ranking.
+
+The failures have identifiable causes. \textbf{Banana b} is 64--68~mm wide at its middle, so the straight rules are
+rejected; the centerline finds a 59.5~mm chord about 51~mm along the fruit and then slips in 4 of 5 lifts, probably
+because the weight acts off the grasp line (contact forces were not logged). \textbf{Hammer:} the box centre is a
+median 29~mm from the weight centre, against 11~mm (centroid) and 2~mm (centerline), and it slips. \textbf{Donut and
+mug:} the chord through the centre is 99--116~mm, more than the hand can open; a rim or wall grasp is not searched by
+this method. Figs.~\ref{fig:pick} and~\ref{fig:slip} show a success and a failure.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{fig/sim_banana_c_pick_place_view.png}
+\caption{Simulated pick of banana c, with the merged point cloud at right.}\label{fig:pick}
+\end{figure}
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{fig/sim_hammer_box_slip_view.png}
+\caption{Box rule on the hammer: the handle-side weight makes it slip.}\label{fig:slip}
+\end{figure}
+
+\subsection{Learned Policy on the Real Arm (O5)}
+This policy is not our algorithm; it is reported as context. The recorded flag marked 8 of 41 runs as success, but in
+one of them the joints never moved, leaving 7 of 41 (17\%). Table~\ref{tab:real} separates the two days, and
+Fig.~\ref{fig:roll} shows two runs.
+
+\begin{table}[!t]
+\caption{$\pi_{0.5}$ Runs on the Real FR3}\label{tab:real}\centering
+\begin{tabular}{llcl}\toprule
+Object & Day & Success & Main failure\\ \midrule
+Block & 7 Dec & 0/4 & arm did not move (3)\\ Carrot & 7 Dec & 0/16 & closed off the carrot\\
+Bowl & 7 Dec & 0/1 & closed off the bowl\\ Banana & 9 Dec & 6/10 & closed beside it (3)\\
+Hammer & 9 Dec & 1/10 & never closed (6)\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The two days cannot be compared. On 7 December the logged velocity command was often a fraction (about 0.25 to 0.75)
+of the policy output and the images had black bars; on 9 December the command was the full output, limited to
+0.5~rad/s, and the images filled the frame. In the three runs where the arm did not move, non-zero commands were
+logged, so they probably did not reach the arm. The checkpoint, control script and success rule are not recorded. Only
+banana (6/10) against hammer (1/10) shares settings.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{fig/roll.png}
+\caption{Real-arm runs: external and wrist camera frames.}\label{fig:roll}
+\end{figure}
+
+\subsection{Comparison with Other Work and Overall Findings}
+Learned detectors \cite{lenz,morrison,grconv} report higher accuracy on larger benchmarks and handle many shapes. Our
+method needs no training, runs from stated geometry and can explain each rejection, but it handles only one separated
+object, one top-down grasp and a shape that the gripper can span. Table~\ref{tab:obj} summarises the objectives.
+
+\begin{table}[!t]
+\caption{Objectives and Outcome}\label{tab:obj}\centering
+\begin{tabular}{lll}\toprule
+Obj. & Outcome & Status\\ \midrule
+O1 & 60/60 found; 16/60 angle & Accuracy unmeasured\\
+O2 & 25/32 any label; 25/48 all scenes & Partly met\\
+O3 & Block 20/20 (target 18) & Partly met\\
+O4 & 26, 29, 31 of 35 & Done; not significant\\
+O5 & 7/41 & Recorded\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Limitations: simulated depth has no noise; camera mount, friction and masses are assumed; samples are five runs per
+object and rule; photo scale was not checked with a ruler; and our algorithm has not moved the real arm.
+
+\section{Conclusion and Future Work}
+A few lines of geometry give a usable grasp for elongated and compact objects that fit the hand. PCA alone is not
+enough for curved objects: its centroid sits off the fruit's middle and its axis ignores the curve. A centerline rule
+corrects this on the photos and gave the most successes in simulation, although the sample is too small to prove it
+better. Gripper opening, not vision, decided the donut and mug results, and the weight position was linked to the
+slips.
+
+Future work, in order: (1) calibrate the camera and the hand--eye transform on the real FR3; (2) run centroid against
+centerline on about 30 marked poses of one curved object each, recording position error and success; (3) add depth
+noise in simulation; (4) replace the colour threshold with a learned segmentation so that dull objects work; (5) search
+for rim and wall grasps and include the weight position in the point choice; and (6) rerun the learned policy with
+fixed, recorded settings before drawing conclusions from it.
+
+\section*{AI Disclosure}
+Claude (Anthropic), used through Claude Code, helped write the analysis code, run the simulation batches, review sampled
+frames of the real-arm videos, and draft this report and its slides. The reasons given for the $\pi_{0.5}$ failures come
+from that AI review of sampled frames and have not been checked by a person. The authors are responsible for the content.
+
+\begin{thebibliography}{00}
+\bibitem{jiang} Y. Jiang, S. Moseson, and A. Saxena, ``Efficient grasping from RGBD images: Learning using a new
+rectangle representation,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2011, pp. 3304--3311.
+\bibitem{lenz} I. Lenz, H. Lee, and A. Saxena, ``Deep learning for detecting robotic grasps,'' \emph{Int. J. Robot.
+Res.}, vol. 34, no. 4--5, pp. 705--724, 2015.
+\bibitem{jacquard} A. Depierre, E. Dellandr\'ea, and L. Chen, ``Jacquard: A large scale dataset for robotic grasp
+detection,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2018, pp. 3511--3516.
+\bibitem{morrison} D. Morrison, J. Leitner, and P. Corke, ``Closing the loop for robotic grasping: A real-time,
+generative grasp synthesis approach,'' in \emph{Proc. Robotics: Science and Systems XIV}, 2018.
+\bibitem{dexnet} J. Mahler \emph{et al.}, ``Dex-Net 2.0: Deep learning to plan robust grasps with synthetic point
+clouds and analytic grasp metrics,'' in \emph{Proc. Robotics: Science and Systems XIII}, 2017.
+\bibitem{grconv} S. Kumra, S. Joshi, and F. Sahin, ``Antipodal robotic grasping using generative residual
+convolutional neural network,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)}, 2020,
+pp. 9626--9633.
+\bibitem{pi05} Physical Intelligence \emph{et al.}, ``$\pi_{0.5}$: A vision-language-action model with open-world
+generalization,'' arXiv:2504.16054, 2025.
+\bibitem{droid} A. Khazatsky \emph{et al.}, ``DROID: A large-scale in-the-wild robot manipulation dataset,''
+arXiv:2403.12945, 2024.
+\bibitem{shapenetsem} M. Savva, A. X. Chang, and P. Hanrahan, ``Semantically-enriched 3D models for common-sense
+knowledge,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW)}, 2015, pp. 24--31.
+\bibitem{ransac} M. A. Fischler and R. C. Bolles, ``Random sample consensus: A paradigm for model fitting with
+applications to image analysis and automated cartography,'' \emph{Commun. ACM}, vol. 24, no. 6, pp. 381--395, 1981.
+\bibitem{dbscan} M. Ester, H.-P. Kriegel, J. Sander, and X. Xu, ``A density-based algorithm for discovering clusters
+in large spatial databases with noise,'' in \emph{Proc. Int. Conf. Knowl. Discovery Data Mining (KDD)}, 1996,
+pp. 226--231.
+\bibitem{zhang} T. Y. Zhang and C. Y. Suen, ``A fast parallel algorithm for thinning digital patterns,''
+\emph{Commun. ACM}, vol. 27, no. 3, pp. 236--239, 1984.
+\end{thebibliography}
+
+\onecolumn
+\appendices
+\section{Shared Grasp Core}\label{app:core}
+The whole core used by both photos and simulation (\texttt{curved\_axis.py}).
+\lstinputlisting[language=Python]{code/curved_axis.py}
+\section{Front Ends}
+Object segmentation in photos (from \texttt{photo\_pca.py}):
+\lstinputlisting[language=Python]{code/find_object.py}
+From a depth cluster to the shared core (\texttt{grasp3d.py}):
+\lstinputlisting[language=Python]{code/grasp3d.py}
+The simulator run script (\texttt{run\_shapes.py}) and the scene builder are in the project repository.
+\section{Sample Demonstration}
+Shown during the presentation:
+\begin{itemize}
+\item Simulation: banana pick and place with the centerline rule (success).
+\item Simulation: banana b slipping at lift, and the hammer slipping with the box rule (failures).
+\item Real arm, $\pi_{0.5}$ policy: banana placed in the bowl (success) and hammer not grasped (failure).
+\end{itemize}
+\end{document}
